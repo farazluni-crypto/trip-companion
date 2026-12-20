@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trip Companion</title>
+<meta name="description" content="Where to go next, the quickest way there, and whether you are on time.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13303a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Trip">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="lock" class="lock" hidden>
+ <div class="lockin">
+  <img src="icons/icon-192.png" alt="" width="76" height="76">
+  <h1>Trip Companion</h1>
+  <p class="beta">Beta</p>
+  <form id="unlock" autocomplete="off">
+   <label for="code" id="codel">Trip passcode</label>
+   <input id="code" name="code" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX" required>
+   <button type="submit" class="primary" id="ubtn">Unlock trip</button>
+   <p id="uerr" class="err" role="alert"></p>
+  </form>
+  <p class="or"><span>or</span></p>
+  <label class="filebtn">Open a trip file<input type="file" id="tfile" accept=".json,application/json"></label>
+  <p class="fine">Your location stays on this phone and is never sent anywhere. The trip is stored encrypted and opens only with its passcode. <a href="privacy.html">Privacy</a></p>
+ </div>
+</div>
+
+<div id="app" hidden>
+ <header class="top">
+  <div class="tl"><b id="tname">Trip</b><span id="tclock"></span></div>
+  <button type="button" id="gpsbtn" class="gps" data-s="off"><span class="dot" aria-hidden="true"></span><span id="gpst">Location off</span></button>
+  <button type="button" id="setbtn" class="icon" aria-label="Settings"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+ </header>
+
+ <div id="pvbar" class="pvbar" hidden>
+  <span><b>Test drive</b> · <span id="pvwhen"></span></span>
+  <span class="pvb"><button type="button" id="pvplus">+15 min</button><button type="button" id="pvexit">Exit</button></span>
+ </div>
+ <div id="install" class="install" hidden>
+  <span>Install: tap <b>Share</b>, then <b>Add to Home Screen</b>.</span><button type="button" id="installx" aria-label="Dismiss">✕</button>
+ </div>
+ <div id="toast" class="toast" hidden role="status"><span id="toastt"></span><button type="button" id="toastx">OK</button></div>
+
+ <main>
+  <section id="hero" class="card hero" data-m="ok" aria-live="polite"></section>
+
+  <section id="sug" class="card sug" hidden>
+   <h2 id="sugh">Skip these to catch up</h2>
+   <ul id="sugl" class="sugl"></ul>
+   <p id="sugx" class="small"></p>
+   <details class="cuts"><summary>Your plan’s first cuts today</summary><p id="cuts"></p></details>
+  </section>
+
+  <section id="nowc" class="card nowc" hidden></section>
+
+  <section id="nloc" class="card nloc" hidden>
+   <h2>Running late?</h2>
+   <p class="small">Without location, tell the app how far behind you are and it will suggest what to skip.</p>
+   <div class="chips" id="chips">
+    <button type="button" class="chip" data-d="0">On time</button>
+    <button type="button" class="chip" data-d="10">10 min</button>
+    <button type="button" class="chip" data-d="20">20 min</button>
+    <button type="button" class="chip" data-d="30">30 min</button>
+    <button type="button" class="chip" data-d="45">45 min</button>
+    <button type="button" class="chip" data-d="60">1 h</button>
+   </div>
+  </section>
+
+  <section class="card">
+   <div class="sech"><h2>Plan</h2><button type="button" id="todaybtn" class="link">Today</button></div>
+   <div id="days" class="days" role="tablist" aria-label="Days"></div>
+   <h3 id="dtitle" class="dtitle"></h3>
+   <p id="dsub" class="small"></p>
+   <ol id="plan" class="plan"></ol>
+   <div id="dnote" class="dnote" hidden></div>
+  </section>
+
+  <section class="card">
+   <h2>Before you go</h2>
+   <ul id="todo" class="todo"></ul>
+  </section>
+
+  <footer class="foot">Trip Companion <span id="ver"></span> · Beta · Your location stays on this phone. <a href="privacy.html">Privacy</a></footer>
+ </main>
+</div>
+
+<dialog id="setd" class="sheet" aria-labelledby="seth">
+ <form method="dialog" class="sheetin">
+  <div class="sheeth"><h2 id="seth">Settings</h2><button class="link" value="close">Done</button></div>
+
+  <fieldset><legend>Directions open in</legend>
+   <label class="opt"><input type="radio" name="maps" value="apple"> Apple Maps</label>
+   <label class="opt"><input type="radio" name="maps" value="google"> Google Maps</label>
+  </fieldset>
+
+  <fieldset><legend>Walking pace with kids</legend>
+   <label class="opt"><input type="radio" name="pace" value="3.5"> Relaxed · 3.5 km/h</label>
+   <label class="opt"><input type="radio" name="pace" value="4.2"> Normal · 4.2 km/h</label>
+   <label class="opt"><input type="radio" name="pace" value="5"> Brisk · 5 km/h</label>
+  </fieldset>
+
+  <fieldset><legend>Location</legend>
+   <p class="small" id="locnote"></p>
+   <div class="row2"><button type="button" id="locon" class="btn">Turn on</button><button type="button" id="locoff" class="btn">Turn off</button><button type="button" id="whereb" class="btn">Set where we are</button></div>
+  </fieldset>
+
+  <fieldset><legend>Alerts</legend>
+   <p class="small" id="alnote">The app shows a banner when it is time to leave. Phone alerts work while the app is open.</p>
+   <button type="button" id="notif" class="btn">Allow phone alerts</button>
+  </fieldset>
+
+  <fieldset><legend>Test drive</legend>
+   <p class="small">See what the app would say at any moment of the trip. Your real ticks are not changed.</p>
+   <div class="pvf">
+    <label>Day <select id="pvday"></select></label>
+    <label>Time <input type="time" id="pvtime" value="11:00"></label>
+    <label class="wide">Pretend we are at <select id="pvplace"></select></label>
+   </div>
+   <button type="button" id="pvgo" class="btn primary">Start test drive</button>
+  </fieldset>
+
+  <fieldset><legend>Trip</legend>
+   <p class="small" id="tripnote"></p>
+   <div class="row2"><button type="button" id="tupd" class="btn">Check for updates</button><button type="button" id="tforget" class="btn danger">Forget trip on this phone</button></div>
+  </fieldset>
+  <p class="small center">Trip Companion <span id="ver2"></span> · <a href="privacy.html">Privacy</a></p>
+ </form>
+</dialog>
+
+<dialog id="drvd" class="sheet drv" aria-labelledby="drvh">
+ <form method="dialog" class="sheetin">
+  <p class="drvk" id="drvh">Por favor, llévenos a · Please take us to</p>
+  <p class="drvn" id="drvn"></p>
+  <p class="drva" id="drva"></p>
+  <div class="row2"><button type="button" id="drvcopy" class="btn">Copy address</button><button class="btn primary" value="close">Close</button></div>
+ </form>
+</dialog>
+
+<dialog id="whered" class="sheet" aria-labelledby="whereh">
+ <form method="dialog" class="sheetin">
+  <div class="sheeth"><h2 id="whereh">Where are you?</h2><button class="link" value="close">Cancel</button></div>
+  <p class="small">Pick a stop when location is off or inaccurate indoors. It counts for 40 minutes.</p>
+  <ul id="wherel" class="wherel"></ul>
+  <button type="button" id="whereclr" class="btn">Use phone location again</button>
+ </form>
+</dialog>
+
+<script src="app.js" defer></script>
+</body>
+</html>
